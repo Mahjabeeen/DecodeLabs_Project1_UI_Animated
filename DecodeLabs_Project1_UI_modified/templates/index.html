@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DecodeLabs | Project 1 — Rule-Based AI Chatbot</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ══ PARTICLE CANVAS (background animation) ══ -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ══ BOOT OVERLAY ══ -->
+<div id="bootOverlay">
+  <div class="boot-wrap">
+    <div class="boot-logo">
+      <div class="boot-logo-ring"></div>
+      <div class="boot-logo-ring r2"></div>
+      <div class="boot-logo-ring r3"></div>
+      <span class="boot-logo-icon">🤖</span>
+    </div>
+    <div class="boot-brand">DecodeLabs</div>
+    <div class="boot-sub">Batch 2026 · Project 1 · Rule-Based AI Chatbot</div>
+    <div class="boot-steps" id="bootSteps"></div>
+    <div class="boot-bar-track"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+    <div class="boot-status" id="bootStatus">Initializing...</div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app" class="app-hidden">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-pulse"></div>
+      <span class="hdr-brand">DecodeLabs</span>
+      <span class="hdr-pipe">|</span>
+      <span class="hdr-title">Project 1 · Rule-Based AI Chatbot</span>
+    </div>
+    <div class="hdr-right">
+      <span class="hdr-tag">Batch 2026</span>
+      <button class="hdr-btn" id="btnTest" title="Run Tests">🧪 Test</button>
+      <button class="hdr-btn" id="btnStats" title="Stats">📊 Stats</button>
+      <button class="hdr-btn" id="btnKB" title="Knowledge Base">🗂 KB</button>
+    </div>
+  </header>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="panel panel-left">
+      <div class="panel-title"><span>🏗</span> Architecture</div>
+
+      <!-- IPO Pipeline visual -->
+      <div class="ipo-wrap">
+        <div class="ipo-box" id="ipoIn">
+          <div class="ipo-tag">PHASE 1</div>
+          <div class="ipo-name">📥 INPUT</div>
+          <code class="ipo-code">raw.lower().strip()</code>
+          <div class="ipo-sub">Sanitization</div>
+        </div>
+        <div class="ipo-connector"><div class="ipo-flow-line"></div><span>▼</span></div>
+        <div class="ipo-box" id="ipoProc">
+          <div class="ipo-tag">PHASE 2</div>
+          <div class="ipo-name">⚙ PROCESS</div>
+          <code class="ipo-code">dict.get(key)</code>
+          <div class="ipo-sub">O(1) Lookup</div>
+        </div>
+        <div class="ipo-connector"><div class="ipo-flow-line"></div><span>▼</span></div>
+        <div class="ipo-box" id="ipoOut">
+          <div class="ipo-tag">PHASE 3</div>
+          <div class="ipo-name">📤 OUTPUT</div>
+          <code class="ipo-code">print(reply)</code>
+          <div class="ipo-sub">Response</div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Logic Skeleton Checklist -->
+      <div class="panel-title"><span>✅</span> Logic Skeleton</div>
+      <div class="checklist">
+        <div class="chk" id="chk0"><span class="chk-icon">◻</span><span>Input Loop</span></div>
+        <div class="chk" id="chk1"><span class="chk-icon">◻</span><span>Sanitization</span></div>
+        <div class="chk" id="chk2"><span class="chk-icon">◻</span><span>Knowledge Base (30+)</span></div>
+        <div class="chk" id="chk3"><span class="chk-icon">◻</span><span>Fallback Response</span></div>
+        <div class="chk" id="chk4"><span class="chk-icon">◻</span><span>Exit Strategy</span></div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Complexity badge -->
+      <div class="complexity-card">
+        <div class="cplx-row">
+          <span class="cplx-label">Dictionary</span>
+          <span class="cplx-badge good">O(1) ⚡</span>
+        </div>
+        <div class="cplx-row">
+          <span class="cplx-label">if-elif chain</span>
+          <span class="cplx-badge bad">O(n) ❌</span>
+        </div>
+        <div class="cplx-note">Hash Map wins every time</div>
+      </div>
+    </aside>
+
+    <!-- CHAT CENTER -->
+    <section class="chat-wrap">
+      <div class="chat-hdr">
+        <div class="bot-ava">🤖</div>
+        <div>
+          <div class="bot-name">DecoBot</div>
+          <div class="bot-status" id="botStatus">● Online — Deterministic Mode</div>
+        </div>
+        <button class="clear-btn" id="btnClear">🗑 Clear</button>
+      </div>
+
+      <!-- CHAT BACKGROUND ANIMATION CANVAS -->
+      <canvas id="chatCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:1;"></canvas>
+
+      <!-- CHAT MESSAGES -->
+      <div class="messages" id="messages"></div>
+
+      <!-- TYPING INDICATOR -->
+      <div class="typing-wrap hidden" id="typingWrap">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <small>DecoBot processing via IPO pipeline...</small>
+      </div>
+
+      <!-- INPUT -->
+      <div class="input-wrap">
+        <input id="msgInput" class="msg-input"
+          placeholder="Type a message... try: hello, what is ai, ipo model, help, exit"
+          autocomplete="off"/>
+        <button class="send-btn" id="sendBtn">➤</button>
+      </div>
+
+      <!-- QUICK CHIPS -->
+      <div class="chips">
+        <button class="chip" data-msg="hello">👋 hello</button>
+        <button class="chip" data-msg="what is ai">🤖 what is ai</button>
+        <button class="chip" data-msg="ipo model">🔄 ipo model</button>
+        <button class="chip" data-msg="what is project 1">📋 project 1</button>
+        <button class="chip" data-msg="what is a hash map">🗂 hash map</button>
+        <button class="chip" data-msg="rule based ai">⬜ rule based ai</button>
+        <button class="chip" data-msg="help">❓ help</button>
+        <button class="chip" data-msg="exit">🚪 exit</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel panel-right">
+      <div class="panel-title"><span>📊</span> Session Stats</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="statMsgs">0</div><div class="stat-lbl">Messages</div></div>
+        <div class="stat-card"><div class="stat-val" id="statMatch">0</div><div class="stat-lbl">Matched</div></div>
+        <div class="stat-card"><div class="stat-val" id="statFall">0</div><div class="stat-lbl">Fallbacks</div></div>
+        <div class="stat-card"><div class="stat-val" id="statAcc">0%</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat-card wide"><div class="stat-val cyan">30+</div><div class="stat-lbl">Intents Loaded</div></div>
+        <div class="stat-card wide"><div class="stat-val cyan">O(1)</div><div class="stat-lbl">Lookup Time</div></div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-title"><span>🗂</span> Knowledge Base</div>
+      <input class="kb-filter" id="kbFilter" placeholder="Search intents..."/>
+      <div class="kb-list" id="kbList"></div>
+    </aside>
+
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- Test Modal -->
+<div class="modal-bg hidden" id="testModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span>🧪 Automated Test Suite</span>
+      <button class="modal-close" data-close="testModal">✕</button>
+    </div>
+    <div class="modal-body" id="testBody">Running tests...</div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-bg hidden" id="statsModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span>📊 Session Statistics</span>
+      <button class="modal-close" data-close="statsModal">✕</button>
+    </div>
+    <div class="modal-body" id="statsBody"></div>
+  </div>
+</div>
+
+<!-- KB Modal (mobile) -->
+<div class="modal-bg hidden" id="kbModal">
+  <div class="modal modal-wide">
+    <div class="modal-hdr">
+      <span>🗂 Knowledge Base — All Intents</span>
+      <button class="modal-close" data-close="kbModal">✕</button>
+    </div>
+    <div class="modal-body" id="kbModalBody"></div>
+  </div>
+</div>
+
+<script src="/static/js/particles.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/chatAnimation.js"></script>
+</body>
+</html>
